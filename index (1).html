@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>huy &amp; tinh</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+  }
+
+  body {
+    display: flex;
+  }
+
+  /* Hai cột chạy song song, mỗi cột lát một ảnh và cuộn vô tận */
+  .pane {
+    flex: 1 1 0;
+    min-width: 0;
+    background-repeat: repeat;
+    background-size: var(--tile-w, 200px) var(--tile-h, 120px);
+    animation: scroll 10s linear infinite;
+  }
+
+  @keyframes scroll {
+    from { background-position: 0 0; }
+    to   { background-position: var(--tile-w, 200px) var(--tile-h, 120px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pane { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <!-- Đổi đuôi file ở data-src nếu ảnh của bạn không phải .jpg -->
+  <div class="pane" data-src="huy.jpg" role="img" aria-label="Ảnh huy lặp liên tục"></div>
+  <div class="pane" data-src="tinh.jpg" role="img" aria-label="Ảnh tinh lặp liên tục"></div>
+
+<script>
+  // Đọc kích thước thật của ảnh để lát ô liền mạch, giữ đúng tỉ lệ
+  document.querySelectorAll('.pane').forEach(function (pane) {
+    var img = new Image();
+    img.onload = function () {
+      function fit() {
+        var w = Math.max(120, pane.clientWidth / 2);
+        var h = w * img.naturalHeight / img.naturalWidth;
+        pane.style.setProperty('--tile-w', w + 'px');
+        pane.style.setProperty('--tile-h', h + 'px');
+      }
+      fit();
+      pane.style.backgroundImage = 'url("' + pane.dataset.src + '")';
+      window.addEventListener('resize', fit);
+    };
+    img.src = pane.dataset.src;
+  });
+</script>
+</body>
+</html>
